@@ -3,7 +3,7 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 
-from .forms import ProfileUpdateForm, StudentLoginForm, StudentRegistrationForm
+from .forms import ProfileUpdateForm, StudentLoginForm, StudentRegistrationForm, StudyCourseForm
 
 
 def register_view(request):
@@ -54,6 +54,22 @@ def logout_view(request):
         logout(request)
         messages.info(request, 'You have been logged out securely.')
     return redirect('dashboard:home')
+
+
+@login_required
+def update_study_course_view(request):
+    if request.method != 'POST':
+        return redirect('dashboard:student_dashboard')
+
+    form = StudyCourseForm(request.POST, current_course=request.user.profile.grade_or_course)
+    if form.is_valid():
+        profile = request.user.profile
+        profile.grade_or_course = form.cleaned_data['selected_course']
+        profile.save(update_fields=['grade_or_course'])
+        messages.success(request, 'Your study course has been updated.')
+    else:
+        messages.error(request, 'Choose a course and enter a name when selecting Other.')
+    return redirect('dashboard:student_dashboard')
 
 
 @login_required

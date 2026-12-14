@@ -52,4 +52,32 @@ document.addEventListener('DOMContentLoaded', () => {
     if (backdrop) {
         backdrop.addEventListener('click', toggleSidebar);
     }
+
+    document.querySelectorAll('[data-password-toggle]').forEach((button) => {
+        const passwordInput = document.getElementById(button.dataset.target);
+        if (!passwordInput) {
+            return;
+        }
+
+        button.addEventListener('click', () => {
+            const showPassword = passwordInput.type === 'password';
+            passwordInput.type = showPassword ? 'text' : 'password';
+            button.textContent = showPassword ? 'Hide' : 'Show';
+            button.setAttribute('aria-label', `${showPassword ? 'Hide' : 'Show'} password`);
+            button.setAttribute('aria-pressed', String(showPassword));
+        });
+    });
+
+    const courseSelect = document.getElementById('study-course-select');
+    const customCourseField = document.querySelector('[data-custom-course-field]');
+    const customCourseInput = document.getElementById('custom-study-course');
+    if (courseSelect && customCourseField && customCourseInput) {
+        const updateCustomCourseField = () => {
+            const isCustomCourse = courseSelect.value === '__other__';
+            customCourseField.hidden = !isCustomCourse;
+            customCourseInput.required = isCustomCourse;
+        };
+        courseSelect.addEventListener('change', updateCustomCourseField);
+        updateCustomCourseField();
+    }
 });

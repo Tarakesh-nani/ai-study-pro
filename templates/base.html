@@ -36,6 +36,18 @@
             </div>
 
             <nav class="sidebar-nav">
+                <div class="nav-section-label">Study Course</div>
+                <form method="post" action="{% url 'accounts:update_study_course' %}" class="study-course-picker">
+                    {% csrf_token %}
+                    <label class="form-label" for="{{ study_course_form.course.id_for_label }}">Course / Exam</label>
+                    {{ study_course_form.course }}
+                    <div class="custom-course-field" data-custom-course-field {% if study_course_form.course.value != '__other__' %}hidden{% endif %}>
+                        <label class="form-label" for="{{ study_course_form.custom_course.id_for_label }}">Custom course</label>
+                        {{ study_course_form.custom_course }}
+                    </div>
+                    <button type="submit" class="btn btn-glass btn-sm">Save course</button>
+                </form>
+
                 <div class="nav-section-label">Overview</div>
                 <a href="{% url 'dashboard:student_dashboard' %}" class="sidebar-link {% if request.resolver_match.url_name == 'student_dashboard' %}active{% endif %}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>

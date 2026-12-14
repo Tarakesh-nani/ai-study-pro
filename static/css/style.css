@@ -237,6 +237,29 @@ textarea.form-control:focus {
     margin-top: 5px;
 }
 
+.password-field {
+    position: relative;
+}
+
+.password-field .form-control {
+    padding-right: 68px;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    padding: 4px;
+    border: 0;
+    background: transparent;
+    color: var(--cyan-glow);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
 /* Badges */
 .badge {
     display: inline-flex;
@@ -372,6 +395,26 @@ textarea.form-control:focus {
     color: var(--text-muted);
     padding: 12px 12px 6px;
     font-weight: 700;
+}
+
+.study-course-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 10px 8px;
+}
+
+.study-course-picker .form-label {
+    margin-bottom: 0;
+}
+
+.study-course-picker .form-control {
+    padding: 9px 10px;
+    font-size: 0.82rem;
+}
+
+.study-course-picker .btn {
+    width: 100%;
 }
 
 .sidebar-link {

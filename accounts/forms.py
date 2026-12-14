@@ -5,6 +5,17 @@ from django.contrib.auth.models import User
 from .models import StudentProfile
 
 
+STUDY_COURSE_CHOICES = (
+    ('B.Tech / Computer Science', 'B.Tech / Computer Science'),
+    ('Class 10', 'Class 10'),
+    ('Class 12', 'Class 12'),
+    ('JEE', 'JEE'),
+    ('NEET', 'NEET'),
+    ('UPSC / Civil Services', 'UPSC / Civil Services'),
+    ('__other__', 'Other'),
+)
+
+
 class StudentRegistrationForm(UserCreationForm):
     first_name = forms.CharField(
         max_length=60,
@@ -72,6 +83,46 @@ class StudentLoginForm(AuthenticationForm):
             'placeholder': 'Enter your password',
         })
     )
+
+
+class StudyCourseForm(forms.Form):
+    course = forms.ChoiceField(
+        choices=STUDY_COURSE_CHOICES,
+        widget=forms.Select(attrs={'class': 'form-control', 'id': 'study-course-select'}),
+    )
+    custom_course = forms.CharField(
+        max_length=120,
+        required=False,
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'id': 'custom-study-course',
+            'placeholder': 'Enter your course or exam',
+        }),
+    )
+
+    def __init__(self, *args, current_course='', **kwargs):
+        super().__init__(*args, **kwargs)
+        course_values = {value for value, _ in STUDY_COURSE_CHOICES}
+        if current_course in course_values:
+            self.initial.setdefault('course', current_course)
+        elif current_course:
+            self.initial.setdefault('course', '__other__')
+            self.initial.setdefault('custom_course', current_course)
+        else:
+            self.initial.setdefault('course', 'B.Tech / Computer Science')
+
+    def clean(self):
+        cleaned_data = super().clean()
+        course = cleaned_data.get('course')
+        if course == '__other__':
+            custom_course = (cleaned_data.get('custom_course') or '').strip()
+            if not custom_course:
+                self.add_error('custom_course', 'Enter your course or exam.')
+            else:
+                cleaned_data['selected_course'] = custom_course
+        elif course:
+            cleaned_data['selected_course'] = course
+        return cleaned_data
 
 
 class ProfileUpdateForm(forms.ModelForm):

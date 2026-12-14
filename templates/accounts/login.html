@@ -29,7 +29,10 @@
 
             <div class="form-group">
                 <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
-                {{ form.password }}
+                <div class="password-field">
+                    {{ form.password }}
+                    <button type="button" class="password-toggle" data-password-toggle data-target="{{ form.password.id_for_label }}" aria-controls="{{ form.password.id_for_label }}" aria-label="Show password" aria-pressed="false">Show</button>
+                </div>
                 {% if form.password.errors %}<div class="form-error">{{ form.password.errors|striptags }}</div>{% endif %}
             </div>
 
