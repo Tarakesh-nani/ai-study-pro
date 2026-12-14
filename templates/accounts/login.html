@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Login – AI STUDY PRO{% endblock %}
+
+{% block public_content %}
+<section style="max-width:460px;margin:54px auto;padding:0 20px;">
+    <div class="glass-card fade-in" style="padding:36px 32px;">
+        <div style="text-align:center;margin-bottom:26px;">
+            <span class="badge badge-blue">Welcome Back</span>
+            <h1 style="font-size:1.85rem;margin-top:12px;">Sign In to <span class="text-gradient">AI STUDY PRO</span></h1>
+            <p style="color:var(--text-secondary);font-size:0.92rem;margin-top:6px;">
+                Continue your smart learning journey
+            </p>
+        </div>
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-error" style="margin-bottom:18px;">
+            {{ form.non_field_errors|striptags }}
+        </div>
+        {% endif %}
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
+                {{ form.username }}
+                {% if form.username.errors %}<div class="form-error">{{ form.username.errors|striptags }}</div>{% endif %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
+                {{ form.password }}
+                {% if form.password.errors %}<div class="form-error">{{ form.password.errors|striptags }}</div>{% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">
+                Sign In to Workspace
+            </button>
+        </form>
+
+        <p style="text-align:center;color:var(--text-secondary);font-size:0.9rem;margin-top:22px;">
+            New to AI STUDY PRO?
+            <a href="{% url 'accounts:register' %}" style="color:var(--cyan-glow);font-weight:600;">Create Student Account</a>
+        </p>
+    </div>
+</section>
+{% endblock %}

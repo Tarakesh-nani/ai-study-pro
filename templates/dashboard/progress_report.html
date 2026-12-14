@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Progress Report – AI STUDY PRO{% endblock %}
+{% block page_heading %}Student Progress Report{% endblock %}
+{% block page_subheading %}Detailed academic performance analytics across all subjects{% endblock %}
+
+{% block topbar_actions %}
+    <button type="button" onclick="window.print()" class="btn btn-glass btn-sm no-print">Print Report</button>
+{% endblock %}
+
+{% block content %}
+<div class="grid grid-4 fade-in" style="margin-bottom:22px;">
+    <div class="glass-card stat-card">
+        <div>
+            <div style="font-size:0.84rem;color:var(--text-secondary);">Readiness Score</div>
+            <div class="stat-value">{{ readiness_score }}%</div>
+        </div>
+        <span class="badge badge-blue">Overall</span>
+    </div>
+    <div class="glass-card stat-card">
+        <div>
+            <div style="font-size:0.84rem;color:var(--text-secondary);">Avg Quiz Score</div>
+            <div class="stat-value">{{ metrics.avg_quiz }}%</div>
+        </div>
+        <span class="badge badge-success">{{ metrics.quiz_attempts_count }} Quizzes</span>
+    </div>
+    <div class="glass-card stat-card">
+        <div>
+            <div style="font-size:0.84rem;color:var(--text-secondary);">Planner Completion</div>
+            <div class="stat-value">{{ planner_rate }}%</div>
+        </div>
+        <span class="badge badge-warning">{{ metrics.completed_tasks_count }}/{{ metrics.total_tasks_count }}</span>
+    </div>
+    <div class="glass-card stat-card">
+        <div>
+            <div style="font-size:0.84rem;color:var(--text-secondary);">Total Study Hours</div>
+            <div class="stat-value">{{ metrics.total_study_hours }}h</div>
+        </div>
+        <span class="badge badge-blue">Logged</span>
+    </div>
+</div>
+
+<div class="grid grid-2 fade-in" style="grid-template-columns:1.35fr 1fr;align-items:start;">
+    <div class="glass-card" style="padding:24px;">
+        <h2 style="font-size:1.18rem;margin-bottom:16px;">Subject-Wise Breakdown</h2>
+        {% if subject_rows %}
+        <div class="table-wrap">
+            <table class="glass-table">
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Notes</th>
+                        <th>Quiz Avg</th>
+                        <th>Flashcards</th>
+                        <th>Study Hours</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in subject_rows %}
+                    <tr>
+                        <td style="font-weight:600;">{{ row.subject }}</td>
+                        <td>{{ row.completed_notes }}/{{ row.notes }}</td>
+                        <td>
+                            <span class="badge {% if row.avg_quiz >= 70 %}badge-success{% elif row.avg_quiz > 0 %}badge-warning{% else %}badge-blue{% endif %}">
+                                {{ row.avg_quiz }}%
+                            </span>
+                        </td>
+                        <td>{{ row.cards_mastered }}/{{ row.cards_total }} ({{ row.flashcard_mastery }}%)</td>
+                        <td>{{ row.study_hours }}h</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="color:var(--text-secondary);">Complete notes, quizzes, or planner tasks to see subject-level analytics.</p>
+        {% endif %}
+    </div>
+
+    <div class="glass-card" style="padding:24px;">
+        <h2 style="font-size:1.18rem;margin-bottom:14px;">Study Hours by Subject</h2>
+        <canvas id="subjectHoursChart" height="220"></canvas>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+if (typeof Chart !== 'undefined') {
+    Chart.defaults.color = '#94a3b8';
+    new Chart(document.getElementById('subjectHoursChart'), {
+        type: 'doughnut',
+        data: {
+            labels: {{ chart_subjects_json|safe }},
+            datasets: [{
+                data: {{ chart_hours_json|safe }},
+                backgroundColor: ['#38bdf8', '#2563eb', '#6366f1', '#10b981', '#f59e0b', '#ec4899'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+}
+</script>
+{% endblock %}

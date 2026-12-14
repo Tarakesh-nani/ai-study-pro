@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Chat Assistant – AI STUDY PRO{% endblock %}
+{% block page_heading %}AI Chat Assistant{% endblock %}
+{% block page_subheading %}Ask academic questions, explore concepts &amp; ask follow-ups{% endblock %}
+
+{% block topbar_actions %}
+    {% if ai_configured %}
+        <span class="badge badge-success">Live AI Connected</span>
+    {% else %}
+        <span class="badge badge-warning">Demo Mode (Add AI_API_KEY in .env)</span>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="chat-layout fade-in">
+    <!-- Left Sessions Sidebar -->
+    <div class="glass-card" style="padding:18px;display:flex;flex-direction:column;gap:14px;overflow:hidden;">
+        <form method="post" action="{% url 'ai_assistant:create_session' %}" style="display:flex;flex-direction:column;gap:10px;">
+            {% csrf_token %}
+            <input type="text" name="subject" class="form-control" placeholder="Subject (e.g., Physics, Python)" style="padding:9px 12px;font-size:0.86rem;">
+            <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">+ New Study Chat</button>
+        </form>
+
+        <div style="font-size:0.76rem;text-transform:uppercase;color:var(--text-muted);font-weight:700;letter-spacing:0.06em;">
+            Chat History
+        </div>
+
+        <div style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">
+            {% for s in sessions %}
+            <div style="display:flex;align-items:center;gap:6px;">
+                <a href="?session={{ s.id }}"
+                   class="sidebar-link {% if s.id == active_session.id %}active{% endif %}"
+                   style="flex:1;padding:9px 11px;min-width:0;">
+                    <div style="min-width:0;flex:1;">
+                        <div style="font-size:0.86rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ s.title }}</div>
+                        <div style="font-size:0.73rem;color:var(--text-secondary);">{{ s.subject }}</div>
+                    </div>
+                </a>
+                <form method="post" action="{% url 'ai_assistant:delete_session' s.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm" style="padding:6px 9px;" title="Delete chat">&times;</button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Main Chat Area -->
+    <div class="glass-card" style="display:flex;flex-direction:column;overflow:hidden;">
+        <div style="padding:16px 22px;border-bottom:1px solid rgba(56,189,248,0.14);display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div>
+                <h2 id="activeSessionTitle" style="font-size:1.1rem;">{{ active_session.title }}</h2>
+                <span class="badge badge-blue" style="margin-top:4px;">{{ active_session.subject }}</span>
+            </div>
+            <div style="font-size:0.8rem;color:var(--text-secondary);">Follow-up context enabled</div>
+        </div>
+
+        <div id="chatMessages" class="chat-messages">
+            {% if not chat_messages %}
+            <div style="text-align:center;margin:auto;max-width:440px;padding:24px;">
+                <div class="stat-icon" style="margin:0 auto 14px;width:56px;height:56px;">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </div>
+                <h3 style="margin-bottom:8px;">Ask Anything Academic</h3>
+                <p style="color:var(--text-secondary);font-size:0.9rem;">
+                    Ask for step-by-step explanations, code debugging, math derivations, or exam tips.
+                </p>
+            </div>
+            {% endif %}
+
+            {% for msg in chat_messages %}
+            <div class="chat-bubble {{ msg.role }}">
+                <div>{{ msg.content }}</div>
+                <div style="font-size:0.7rem;opacity:0.65;margin-top:6px;text-align:right;">
+                    {{ msg.created_at|date:"h:i A" }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <form id="chatForm" style="padding:16px 20px;border-top:1px solid rgba(56,189,248,0.14);display:flex;gap:12px;align-items:flex-end;">
+            {% csrf_token %}
+            <input type="hidden" id="sessionId" value="{{ active_session.id }}">
+            <textarea id="chatInput" class="form-control" rows="2" placeholder="Ask an academic question or follow-up (Press Enter to send, Shift+Enter for new line)..." style="resize:none;"></textarea>
+            <button type="submit" id="sendBtn" class="btn btn-primary" style="height:48px;min-width:110px;">
+                Send
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const chatMessages = document.getElementById('chatMessages');
+const chatForm = document.getElementById('chatForm');
+const chatInput = document.getElementById('chatInput');
+const sendBtn = document.getElementById('sendBtn');
+const sessionId = document.getElementById('sessionId').value;
+
+chatMessages.scrollTop = chatMessages.scrollHeight;
+
+function appendBubble(role, text, timeLabel) {
+    const bubble = document.createElement('div');
+    bubble.className = `chat-bubble ${role}`;
+    bubble.innerHTML = `<div>${escapeHtml(text)}</div><div style="font-size:0.7rem;opacity:0.65;margin-top:6px;text-align:right;">${escapeHtml(timeLabel)}</div>`;
+    chatMessages.appendChild(bubble);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+    return bubble;
+}
+
+chatInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        chatForm.dispatchEvent(new Event('submit'));
+    }
+});
+
+chatForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const message = chatInput.value.trim();
+    if (!message) return;
+
+    chatInput.value = '';
+    appendBubble('user', message, 'Just now');
+
+    const loadingBubble = appendBubble('assistant', 'Thinking...', 'AI');
+    sendBtn.disabled = true;
+    sendBtn.textContent = '...';
+
+    try {
+        const res = await fetch("{% url 'ai_assistant:send_message_api' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCsrfToken(),
+            },
+            body: JSON.stringify({ session_id: sessionId, message }),
+        });
+        const data = await res.json();
+        loadingBubble.remove();
+
+        if (!res.ok) {
+            showToast(data.error || 'Failed to get AI reply.', 'error');
+            return;
+        }
+        appendBubble('assistant', data.reply, data.created_at || 'Now');
+        if (data.session_title) {
+            document.getElementById('activeSessionTitle').textContent = data.session_title;
+        }
+    } catch (err) {
+        loadingBubble.remove();
+        showToast('Network error while contacting AI assistant.', 'error');
+    } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Send';
+        chatInput.focus();
+    }
+});
+</script>
+{% endblock %}

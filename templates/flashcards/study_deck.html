@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ deck.title }} – Study Flashcards{% endblock %}
+{% block page_heading %}{{ deck.title }}{% endblock %}
+{% block page_subheading %}{{ deck.subject }} • Click card to flip • Use arrow keys or buttons{% endblock %}
+
+{% block topbar_actions %}
+    {% if revision_only %}
+        <a href="{% url 'flashcards:study_deck' deck.id %}" class="btn btn-glass btn-sm">Show All Cards</a>
+    {% else %}
+        <a href="{% url 'flashcards:study_deck' deck.id %}?mode=revision" class="btn btn-glass btn-sm">Revision Mode Only</a>
+    {% endif %}
+    <a href="{% url 'flashcards:deck_list' %}" class="btn btn-glass btn-sm">All Decks</a>
+{% endblock %}
+
+{% block content %}
+{% if total_in_mode == 0 %}
+<div class="glass-card fade-in" style="padding:40px;text-align:center;max-width:620px;margin:24px auto;">
+    <span class="badge badge-success">Revision Complete</span>
+    <h2 style="margin:14px 0 8px;">All cards in this deck are mastered!</h2>
+    <p style="color:var(--text-secondary);margin-bottom:20px;">Switch back to All Cards to review everything again.</p>
+    <a href="{% url 'flashcards:study_deck' deck.id %}" class="btn btn-primary">Review All Cards</a>
+</div>
+{% else %}
+<div class="fade-in" style="max-width:740px;margin:0 auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+        <div id="cardCounter" class="badge badge-blue">Card 1 of {{ total_in_mode }}</div>
+        <div id="masteryStats" class="badge badge-success">{{ deck.mastered_cards }}/{{ deck.total_cards }} Mastered</div>
+    </div>
+
+    <div class="flashcard-stage">
+        <div id="flashcardInner" class="flashcard-inner" onclick="flipCard()">
+            <div class="flashcard-face glass-card">
+                <span class="badge badge-blue" style="margin-bottom:16px;">QUESTION • Click to flip</span>
+                <h2 id="cardQuestion" style="font-size:1.35rem;line-height:1.45;"></h2>
+            </div>
+            <div class="flashcard-face glass-card flashcard-back">
+                <span class="badge badge-success" style="margin-bottom:16px;">ANSWER • Click to flip back</span>
+                <p id="cardAnswer" style="font-size:1.12rem;line-height:1.6;color:#e2e8f0;"></p>
+            </div>
+        </div>
+    </div>
+
+    <div style="display:flex;justify-content:center;gap:12px;margin-top:24px;flex-wrap:wrap;">
+        <button type="button" onclick="prevCard()" class="btn btn-glass">&larr; Previous</button>
+        <button type="button" onclick="flipCard()" class="btn btn-primary">Flip Card</button>
+        <button type="button" id="masterBtn" onclick="toggleMastered()" class="btn btn-success">Mark Mastered</button>
+        <button type="button" onclick="shuffleCards()" class="btn btn-glass">Shuffle</button>
+        <button type="button" onclick="nextCard()" class="btn btn-glass">Next &rarr;</button>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+{% if total_in_mode > 0 %}
+<script>
+const cards = {{ cards_json|safe }};
+let currentIndex = 0;
+
+function renderCard() {
+    const card = cards[currentIndex];
+    const inner = document.getElementById('flashcardInner');
+    inner.classList.remove('is-flipped');
+
+    document.getElementById('cardQuestion').textContent = card.question;
+    document.getElementById('cardAnswer').textContent = card.answer;
+    document.getElementById('cardCounter').textContent = `Card ${currentIndex + 1} of ${cards.length}`;
+
+    const masterBtn = document.getElementById('masterBtn');
+    if (card.is_mastered) {
+        masterBtn.textContent = 'Mastered (Click for Revision)';
+        masterBtn.className = 'btn btn-glass';
+    } else {
+        masterBtn.textContent = 'Mark Mastered';
+        masterBtn.className = 'btn btn-success';
+    }
+}
+
+function flipCard() {
+    document.getElementById('flashcardInner').classList.toggle('is-flipped');
+}
+
+function nextCard() {
+    currentIndex = (currentIndex + 1) % cards.length;
+    renderCard();
+}
+
+function prevCard() {
+    currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+    renderCard();
+}
+
+function shuffleCards() {
+    for (let i = cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cards[i], cards[j]] = [cards[j], cards[i]];
+    }
+    currentIndex = 0;
+    renderCard();
+    showToast('Deck shuffled!', 'info');
+}
+
+async function toggleMastered() {
+    const card = cards[currentIndex];
+    try {
+        const res = await fetch(`/flashcards/card/${card.id}/toggle/`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': getCsrfToken() },
+        });
+        const data = await res.json();
+        card.is_mastered = data.is_mastered;
+        document.getElementById('masteryStats').textContent = `${data.mastered_total}/${data.total_cards} Mastered`;
+        renderCard();
+        showToast(card.is_mastered ? 'Marked as Mastered!' : 'Moved to Revision!', 'success');
+    } catch (e) {
+        showToast('Could not update card status.', 'error');
+    }
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') nextCard();
+    if (e.key === 'ArrowLeft') prevCard();
+    if (e.key === ' ') { e.preventDefault(); flipCard(); }
+});
+
+renderCard();
+</script>
+{% endif %}
+{% endblock %}

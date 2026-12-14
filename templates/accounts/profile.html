@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Profile – AI STUDY PRO{% endblock %}
+{% block page_heading %}Student Profile{% endblock %}
+{% block page_subheading %}Manage your academic goals &amp; account details{% endblock %}
+
+{% block content %}
+<div class="grid grid-2 fade-in">
+    <div class="glass-card" style="padding:28px;">
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:22px;">
+            <div class="avatar-circle" style="width:58px;height:58px;font-size:1.4rem;">
+                {{ user.username|first|upper }}
+            </div>
+            <div>
+                <h2 style="font-size:1.35rem;">{{ user.get_full_name|default:user.username }}</h2>
+                <p style="color:var(--text-secondary);font-size:0.9rem;">@{{ user.username }} • {{ user.email }}</p>
+            </div>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="grid grid-2" style="gap:14px;">
+                <div class="form-group">
+                    <label class="form-label">First Name</label>
+                    {{ form.first_name }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Last Name</label>
+                    {{ form.last_name }}
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email Address</label>
+                {{ form.email }}
+            </div>
+            <div class="form-group">
+                <label class="form-label">Course / Grade</label>
+                {{ form.grade_or_course }}
+            </div>
+            <div class="form-group">
+                <label class="form-label">Study Goal</label>
+                {{ form.study_goal }}
+            </div>
+            <div class="form-group">
+                <label class="form-label">Daily Target Hours</label>
+                {{ form.daily_target_hours }}
+            </div>
+            <div class="form-group">
+                <label class="form-label">Bio / Focus Areas</label>
+                {{ form.bio }}
+            </div>
+            <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+        </form>
+    </div>
+
+    <div class="glass-card" style="padding:28px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+            <span class="badge badge-blue">Academic Identity</span>
+            <h3 style="margin:14px 0 10px;">Your Learning Target</h3>
+            <p style="color:var(--text-secondary);font-size:0.95rem;margin-bottom:20px;">
+                Setting a clear daily target helps AI STUDY PRO calibrate your study planner and progress reports.
+            </p>
+            <div class="glass-card" style="padding:18px;background:rgba(6,12,30,0.6);">
+                <div style="font-size:0.84rem;color:var(--text-secondary);">Course / Stream</div>
+                <div style="font-weight:700;font-size:1.1rem;margin-bottom:12px;">{{ user.profile.grade_or_course }}</div>
+                <div style="font-size:0.84rem;color:var(--text-secondary);">Daily Target</div>
+                <div style="font-weight:700;font-size:1.1rem;color:var(--cyan-glow);">{{ user.profile.daily_target_hours }} Hours / Day</div>
+            </div>
+        </div>
+        <div style="margin-top:24px;">
+            <a href="{% url 'dashboard:progress_report' %}" class="btn btn-glass" style="width:100%;">
+                View Full Progress Report
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

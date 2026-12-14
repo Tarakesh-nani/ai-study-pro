@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard – AI STUDY PRO{% endblock %}
+{% block page_heading %}Welcome, {{ user.first_name|default:user.username }}{% endblock %}
+{% block page_subheading %}{{ user.profile.grade_or_course }} • Goal: {{ user.profile.study_goal }}{% endblock %}
+
+{% block topbar_actions %}
+    <a href="{% url 'dashboard:progress_report' %}" class="btn btn-glass btn-sm">Progress Report</a>
+{% endblock %}
+
+{% block content %}
+<!-- KPI Cards -->
+<div class="grid grid-4 fade-in" style="margin-bottom:22px;">
+    <div class="glass-card stat-card">
+        <div>
+            <div style="font-size:0.84rem;color:var(--text-secondary);">Total Study Hours</div>
+            <div class="stat-value">{{ metrics.total_study_hours }}h</div>
+            <div style="font-size:0.78rem;color:var(--cyan-glow);">Target: {{ user.profile.daily_target_hours }}h / day</div>
+        </div>
+        <div class="stat-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+    </div>
+
+    <div class="glass-card stat-card">
+        <div>
+            <div style="font-size:0.84rem;color:var(--text-secondary);">Completed Lessons</div>
+            <div class="stat-value">{{ metrics.completed_lessons }}</div>
+            <div style="font-size:0.78rem;color:var(--text-secondary);">{{ metrics.notes_count }} saved notes</div>
+        </div>
+        <div class="stat-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+    </div>
+
+    <div class="glass-card stat-card">
+        <div>
+            <div style="font-size:0.84rem;color:var(--text-secondary);">Quiz Performance</div>
+            <div class="stat-value">{{ metrics.avg_quiz }}%</div>
+            <div style="font-size:0.78rem;color:var(--text-secondary);">{{ metrics.quiz_attempts_count }} attempts</div>
+        </div>
+        <div class="stat-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+    </div>
+
+    <div class="glass-card stat-card">
+        <div>
+            <div style="font-size:0.84rem;color:var(--text-secondary);">Flashcard Mastery</div>
+            <div class="stat-value">{{ metrics.flashcard_mastery }}%</div>
+            <div style="font-size:0.78rem;color:var(--text-secondary);">{{ metrics.mastered_cards }}/{{ metrics.total_cards }} cards</div>
+        </div>
+        <div class="stat-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="16" height="14" rx="2"/><path d="M6 2h14a2 2 0 0 1 2 2v12"/></svg>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="grid grid-2 fade-in" style="margin-bottom:22px;">
+    <div class="glass-card" style="padding:24px;">
+        <h2 style="font-size:1.12rem;margin-bottom:14px;">7-Day Study Hours</h2>
+        <canvas id="studyHoursChart" height="160"></canvas>
+    </div>
+    <div class="glass-card" style="padding:24px;">
+        <h2 style="font-size:1.12rem;margin-bottom:14px;">Quiz Performance Trend (%)</h2>
+        <canvas id="quizTrendChart" height="160"></canvas>
+    </div>
+</div>
+
+<!-- Quick Actions + Recent Activities + Upcoming Planner -->
+<div class="grid grid-2 fade-in">
+    <div class="glass-card" style="padding:24px;">
+        <h2 style="font-size:1.15rem;margin-bottom:16px;">Recent Activities</h2>
+        {% if activities %}
+        <div style="display:flex;flex-direction:column;gap:12px;">
+            {% for act in activities %}
+            <div class="glass-card" style="padding:13px 16px;background:rgba(6,12,30,0.65);display:flex;justify-content:space-between;align-items:center;gap:12px;">
+                <div>
+                    <div style="display:flex;gap:8px;margin-bottom:4px;">
+                        <span class="badge badge-blue">{{ act.type }}</span>
+                        <span class="badge badge-success">{{ act.subject }}</span>
+                    </div>
+                    <div style="font-size:0.92rem;font-weight:600;">{{ act.title }}</div>
+                </div>
+                <div style="font-size:0.76rem;color:var(--text-muted);white-space:nowrap;">
+                    {{ act.timestamp|timesince }} ago
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="color:var(--text-secondary);font-size:0.92rem;">
+            No activity yet. Start by asking the AI Assistant, creating notes, or taking a quiz!
+        </p>
+        {% endif %}
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:20px;">
+        <div class="glass-card" style="padding:24px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                <h2 style="font-size:1.15rem;">Upcoming Study Tasks</h2>
+                <a href="{% url 'planner:planner_home' %}" class="btn btn-glass btn-sm">Open Planner</a>
+            </div>
+            {% if upcoming_tasks %}
+            <div style="display:flex;flex-direction:column;gap:10px;">
+                {% for task in upcoming_tasks %}
+                <div style="padding:12px 14px;border-radius:10px;background:rgba(6,12,30,0.65);display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                    <div>
+                        <div style="font-weight:600;font-size:0.92rem;">{{ task.task_title }}</div>
+                        <div style="font-size:0.78rem;color:var(--text-secondary);">{{ task.subject }} • {{ task.scheduled_date|date:"M d" }} ({{ task.duration_minutes }}m)</div>
+                    </div>
+                    <span class="badge {% if task.priority == 'high' %}badge-danger{% else %}badge-warning{% endif %}">{{ task.get_priority_display }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p style="color:var(--text-secondary);font-size:0.9rem;">All caught up! Add tasks in the Smart Study Planner.</p>
+            {% endif %}
+        </div>
+
+        <div class="glass-card" style="padding:24px;">
+            <h2 style="font-size:1.12rem;margin-bottom:12px;">Quick Launch</h2>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <a href="{% url 'ai_assistant:chat' %}" class="btn btn-primary btn-sm">AI Chat</a>
+                <a href="{% url 'notes:notes_list' %}" class="btn btn-glass btn-sm">New Notes</a>
+                <a href="{% url 'quizzes:quiz_list' %}" class="btn btn-glass btn-sm">Take Quiz</a>
+                <a href="{% url 'flashcards:deck_list' %}" class="btn btn-glass btn-sm">Flashcards</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+if (typeof Chart !== 'undefined') {
+    Chart.defaults.color = '#94a3b8';
+    Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.12)';
+
+    new Chart(document.getElementById('studyHoursChart'), {
+        type: 'bar',
+        data: {
+            labels: {{ day_labels_json|safe }},
+            datasets: [{
+                label: 'Study Hours',
+                data: {{ day_hours_json|safe }},
+                backgroundColor: 'rgba(56, 189, 248, 0.55)',
+                borderColor: '#38bdf8',
+                borderWidth: 1.5,
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+
+    new Chart(document.getElementById('quizTrendChart'), {
+        type: 'line',
+        data: {
+            labels: {{ quiz_labels_json|safe }},
+            datasets: [{
+                label: 'Quiz Score %',
+                data: {{ quiz_scores_json|safe }},
+                borderColor: '#3b82f6',
+                backgroundColor: 'rgba(37, 99, 235, 0.22)',
+                fill: true,
+                tension: 0.35,
+                pointBackgroundColor: '#38bdf8'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, max: 100 } }
+        }
+    });
+}
+</script>
+{% endblock %}

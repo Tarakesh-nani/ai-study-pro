@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}Smart Study Planner – AI STUDY PRO{% endblock %}
+{% block page_heading %}Smart Study Planner{% endblock %}
+{% block page_subheading %}Create daily study schedules, track tasks &amp; monitor completion progress{% endblock %}
+
+{% block content %}
+<!-- Progress Overview -->
+<div class="glass-card fade-in" style="padding:22px;margin-bottom:22px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:12px;">
+        <div>
+            <h2 style="font-size:1.15rem;">Overall Schedule Progress</h2>
+            <p style="color:var(--text-secondary);font-size:0.88rem;">
+                {{ completed_count }} of {{ total_count }} tasks completed • {{ total_study_hours }} total study hours tracked
+            </p>
+        </div>
+        <span class="badge badge-blue" style="font-size:0.9rem;">{{ progress_pct }}% Complete</span>
+    </div>
+    <div class="progress-track">
+        <div class="progress-fill" style="width:{{ progress_pct }}%;"></div>
+    </div>
+</div>
+
+<div class="grid grid-2 fade-in" style="grid-template-columns:1fr 1.35fr;align-items:start;">
+    <div style="display:flex;flex-direction:column;gap:20px;">
+        <!-- Add Task Form -->
+        <div class="glass-card" style="padding:24px;">
+            <h3 style="margin-bottom:14px;">Add Study Task</h3>
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label class="form-label">Subject</label>
+                    <input type="text" name="subject" class="form-control" placeholder="e.g., Mathematics, DBMS" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Study Task</label>
+                    <input type="text" name="task_title" class="form-control" placeholder="e.g., Solve 15 Integration Problems" required>
+                </div>
+                <div class="grid grid-2" style="gap:12px;">
+                    <div class="form-group">
+                        <label class="form-label">Scheduled Date</label>
+                        <input type="date" name="scheduled_date" value="{{ today|date:'Y-m-d' }}" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Duration (Minutes)</label>
+                        <input type="number" name="duration_minutes" value="45" min="5" max="600" class="form-control">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Priority</label>
+                    <select name="priority" class="form-select">
+                        <option value="high">High Priority</option>
+                        <option value="medium" selected>Medium Priority</option>
+                        <option value="low">Low Priority</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Notes (Optional)</label>
+                    <input type="text" name="notes" class="form-control" placeholder="Chapter 4 pages 12-28">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Add to Schedule</button>
+            </form>
+        </div>
+
+        <!-- Quick Study Log -->
+        <div class="glass-card" style="padding:24px;">
+            <h3 style="margin-bottom:10px;">Quick Log Study Hours</h3>
+            <p style="color:var(--text-secondary);font-size:0.84rem;margin-bottom:14px;">
+                Log extra self-study sessions directly to your dashboard hours.
+            </p>
+            <form method="post" action="{% url 'planner:log_hours' %}">
+                {% csrf_token %}
+                <div class="grid grid-2" style="gap:10px;">
+                    <div class="form-group">
+                        <input type="text" name="subject" class="form-control" placeholder="Subject" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="number" name="hours" step="0.5" min="0.5" max="16" value="1.0" class="form-control" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-glass btn-sm" style="width:100%;">Log Hours</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Task List -->
+    <div class="glass-card" style="padding:24px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px;">
+            <h3 style="font-size:1.2rem;">Study Schedule</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <a href="?filter=all" class="btn btn-sm {% if filter_mode == 'all' %}btn-primary{% else %}btn-glass{% endif %}">All</a>
+                <a href="?filter=today" class="btn btn-sm {% if filter_mode == 'today' %}btn-primary{% else %}btn-glass{% endif %}">Today</a>
+                <a href="?filter=upcoming" class="btn btn-sm {% if filter_mode == 'upcoming' %}btn-primary{% else %}btn-glass{% endif %}">Pending</a>
+                <a href="?filter=completed" class="btn btn-sm {% if filter_mode == 'completed' %}btn-primary{% else %}btn-glass{% endif %}">Completed</a>
+            </div>
+        </div>
+
+        {% if tasks %}
+        <div style="display:flex;flex-direction:column;gap:12px;">
+            {% for task in tasks %}
+            <div class="glass-card" style="padding:16px;background:rgba(8,15,36,0.68);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;opacity:{% if task.is_completed %}0.72{% else %}1{% endif %};">
+                <div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                        <span class="badge badge-blue">{{ task.subject }}</span>
+                        <span class="badge {% if task.priority == 'high' %}badge-danger{% elif task.priority == 'medium' %}badge-warning{% else %}badge-success{% endif %}">
+                            {{ task.get_priority_display }}
+                        </span>
+                        <span class="badge badge-blue">{{ task.scheduled_date|date:"M d" }} • {{ task.duration_minutes }}m</span>
+                    </div>
+                    <div style="font-weight:600;{% if task.is_completed %}text-decoration:line-through;color:var(--text-secondary);{% endif %}">
+                        {{ task.task_title }}
+                    </div>
+                    {% if task.notes %}
+                    <div style="font-size:0.82rem;color:var(--text-secondary);margin-top:3px;">{{ task.notes }}</div>
+                    {% endif %}
+                </div>
+                <div style="display:flex;gap:8px;">
+                    <form method="post" action="{% url 'planner:toggle_task' task.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm {% if task.is_completed %}btn-glass{% else %}btn-success{% endif %}">
+                            {% if task.is_completed %}Undo{% else %}Complete{% endif %}
+                        </button>
+                    </form>
+                    <form method="post" action="{% url 'planner:delete_task' task.id %}" onsubmit="return confirm('Delete task?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-sm">&times;</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="color:var(--text-secondary);text-align:center;padding:34px 10px;">No study tasks found in this filter.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

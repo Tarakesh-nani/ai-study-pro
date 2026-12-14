@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Notes Generator – AI STUDY PRO{% endblock %}
+{% block page_heading %}AI Notes Generator{% endblock %}
+{% block page_subheading %}Generate concise short notes &amp; summarize lengthy study material{% endblock %}
+
+{% block topbar_actions %}
+    {% if ai_configured %}
+        <span class="badge badge-success">Live AI</span>
+    {% else %}
+        <span class="badge badge-warning">Demo Mode</span>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="grid grid-2 fade-in" style="grid-template-columns:1fr 1.25fr;align-items:start;">
+    <!-- Generate Form -->
+    <div class="glass-card" style="padding:26px;">
+        <h2 style="font-size:1.22rem;margin-bottom:6px;">Generate Smart Notes</h2>
+        <p style="color:var(--text-secondary);font-size:0.88rem;margin-bottom:20px;">
+            Enter a topic or paste lengthy textbook/lecture text to summarize and organize by subject.
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label">Subject</label>
+                <input type="text" name="subject" class="form-control" placeholder="e.g., Operating Systems, Biology" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Topic / Note Title</label>
+                <input type="text" name="topic" class="form-control" placeholder="e.g., Process Scheduling Algorithms" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Generation Mode</label>
+                <select name="note_type" class="form-select">
+                    <option value="short_notes">Generate Short Notes (Bullet Points)</option>
+                    <option value="summary">Summarize Lengthy Content</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Study Material (Optional for topic-only, Paste text to summarize)</label>
+                <textarea name="source_content" class="form-control" rows="6" placeholder="Paste lecture notes, article text, or chapter paragraphs here..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Generate &amp; Save Notes</button>
+        </form>
+    </div>
+
+    <!-- Saved Notes Library -->
+    <div class="glass-card" style="padding:26px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+            <h2 style="font-size:1.22rem;">Your Notes Library ({{ notes|length }})</h2>
+            <form method="get" style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search notes..." style="width:170px;padding:8px 12px;font-size:0.86rem;">
+                <select name="subject" class="form-select" style="width:150px;padding:8px 12px;font-size:0.86rem;" onchange="this.form.submit()">
+                    <option value="">All Subjects</option>
+                    {% for sub in subjects %}
+                    <option value="{{ sub }}" {% if selected_subject == sub %}selected{% endif %}>{{ sub }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-glass btn-sm">Filter</button>
+            </form>
+        </div>
+
+        {% if notes %}
+        <div style="display:flex;flex-direction:column;gap:14px;">
+            {% for note in notes %}
+            <div class="glass-card glass-card-hover" style="padding:18px;background:rgba(8,15,36,0.68);">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                    <div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                            <span class="badge badge-blue">{{ note.subject }}</span>
+                            <span class="badge {% if note.is_completed %}badge-success{% else %}badge-warning{% endif %}">
+                                {% if note.is_completed %}Completed Lesson{% else %}{{ note.get_note_type_display }}{% endif %}
+                            </span>
+                        </div>
+                        <h3 style="font-size:1.05rem;">{{ note.title }}</h3>
+                        <p style="color:var(--text-secondary);font-size:0.86rem;margin-top:6px;">
+                            {{ note.generated_content|truncatechars:140 }}
+                        </p>
+                    </div>
+                    <a href="{% url 'notes:note_detail' note.id %}" class="btn btn-glass btn-sm">Open</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align:center;padding:42px 16px;color:var(--text-secondary);">
+            No notes yet. Use the AI generator on the left to create your first study note!
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

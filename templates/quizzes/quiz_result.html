@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Quiz Result – {{ attempt.quiz.title }}{% endblock %}
+{% block page_heading %}Quiz Results: {{ attempt.quiz.title }}{% endblock %}
+{% block page_subheading %}{{ attempt.quiz.subject }} • Completed {{ attempt.completed_at|date:"M d, Y h:i A" }}{% endblock %}
+
+{% block content %}
+<div class="glass-card fade-in" style="padding:28px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px;">
+    <div>
+        <span class="badge {% if attempt.percentage >= 70 %}badge-success{% elif attempt.percentage >= 40 %}badge-warning{% else %}badge-danger{% endif %}">
+            {% if attempt.percentage >= 70 %}Excellent Mastery{% elif attempt.percentage >= 40 %}Good Effort{% else %}Needs Revision{% endif %}
+        </span>
+        <h2 style="font-size:2rem;margin-top:10px;">Score: {{ attempt.score }} / {{ attempt.total_questions }} ({{ attempt.percentage }}%)</h2>
+    </div>
+    <div style="display:flex;gap:10px;">
+        <a href="{% url 'quizzes:take_quiz' attempt.quiz.id %}" class="btn btn-primary">Retake Quiz</a>
+        <a href="{% url 'quizzes:quiz_list' %}" class="btn btn-glass">All Quizzes</a>
+    </div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:16px;max-width:920px;">
+    {% for item in review_items %}
+    <div class="glass-card" style="padding:22px;border-color:{% if item.is_correct %}rgba(16,185,129,0.45){% else %}rgba(239,68,68,0.45){% endif %};">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span style="font-weight:700;color:var(--cyan-glow);">Question {{ forloop.counter }}</span>
+            <span class="badge {% if item.is_correct %}badge-success{% else %}badge-danger{% endif %}">
+                {% if item.is_correct %}Correct{% else %}Incorrect{% endif %}
+            </span>
+        </div>
+        <p style="font-weight:600;margin-bottom:12px;">{{ item.question.question_text }}</p>
+        <div style="font-size:0.92rem;color:var(--text-secondary);margin-bottom:6px;">
+            <strong>Your Answer:</strong> {{ item.chosen|default:"—" }} — {{ item.chosen_text }}
+        </div>
+        <div style="font-size:0.92rem;color:#6ee7b7;margin-bottom:10px;">
+            <strong>Correct Answer:</strong> {{ item.question.correct_option }} — {{ item.correct_text }}
+        </div>
+        {% if item.question.explanation %}
+        <div style="padding:12px 14px;border-radius:10px;background:rgba(6,12,30,0.65);font-size:0.88rem;color:#cbd5e1;">
+            <strong>Explanation:</strong> {{ item.question.explanation }}
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

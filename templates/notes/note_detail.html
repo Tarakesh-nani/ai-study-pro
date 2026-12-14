@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ note.title }} – AI Notes{% endblock %}
+{% block page_heading %}{{ note.title }}{% endblock %}
+{% block page_subheading %}{{ note.subject }} • {{ note.get_note_type_display }}{% endblock %}
+
+{% block topbar_actions %}
+    <a href="{% url 'notes:notes_list' %}" class="btn btn-glass btn-sm">Back to Notes</a>
+{% endblock %}
+
+{% block content %}
+<div class="glass-card fade-in" style="padding:28px;max-width:960px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid rgba(148,163,184,0.14);">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <span class="badge badge-blue">{{ note.subject }}</span>
+            <span class="badge {% if note.is_completed %}badge-success{% else %}badge-warning{% endif %}">
+                {% if note.is_completed %}Lesson Completed{% else %}In Review{% endif %}
+            </span>
+            <span style="color:var(--text-muted);font-size:0.82rem;">Created {{ note.created_at|date:"M d, Y" }}</span>
+        </div>
+
+        <div class="no-print" style="display:flex;gap:10px;flex-wrap:wrap;">
+            <form method="post" action="{% url 'notes:toggle_note' note.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success btn-sm">
+                    {% if note.is_completed %}Mark Unread{% else %}Mark Lesson Completed{% endif %}
+                </button>
+            </form>
+            <button type="button" onclick="window.print()" class="btn btn-glass btn-sm">Print / PDF</button>
+            <form method="post" action="{% url 'notes:delete_note' note.id %}" onsubmit="return confirm('Delete this note?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            </form>
+        </div>
+    </div>
+
+    <div style="white-space:pre-wrap;line-height:1.78;font-size:0.97rem;color:#e2e8f0;">{{ note.generated_content }}</div>
+
+    {% if note.source_content %}
+    <details style="margin-top:26px;padding-top:16px;border-top:1px solid rgba(148,163,184,0.14);">
+        <summary style="cursor:pointer;color:var(--cyan-glow);font-weight:600;">View Original Study Material</summary>
+        <div style="margin-top:12px;padding:16px;border-radius:12px;background:rgba(6,12,30,0.65);color:var(--text-secondary);white-space:pre-wrap;font-size:0.9rem;">{{ note.source_content }}</div>
+    </details>
+    {% endif %}
+</div>
+{% endblock %}

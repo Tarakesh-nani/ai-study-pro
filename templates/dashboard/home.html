@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block title %}AI STUDY PRO – AI Powered Smart Learning Platform{% endblock %}
+
+{% block public_content %}
+<section class="hero-section fade-in">
+    <div>
+        <span class="badge badge-blue">Next-Gen AI Learning Platform</span>
+        <h1 class="hero-title">
+            Study Smarter, Faster &amp; Deeper with <span class="text-gradient">AI STUDY PRO</span>
+        </h1>
+        <p style="color:var(--text-secondary);font-size:1.08rem;max-width:560px;margin-bottom:28px;">
+            Your all-in-one AI academic command center. Ask 24/7 AI tutors, generate crisp notes,
+            build MCQ quizzes with explanations, flip 3D flashcards, and track daily study goals.
+        </p>
+
+        <div style="display:flex;gap:14px;flex-wrap:wrap;">
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard:student_dashboard' %}" class="btn btn-primary">Go to Student Dashboard</a>
+                <a href="{% url 'ai_assistant:chat' %}" class="btn btn-glass">Open AI Assistant</a>
+            {% else %}
+                <a href="{% url 'accounts:register' %}" class="btn btn-primary">Start Learning Free</a>
+                <a href="{% url 'accounts:login' %}" class="btn btn-glass">Student Login</a>
+            {% endif %}
+        </div>
+
+        <div style="display:flex;gap:28px;margin-top:34px;flex-wrap:wrap;">
+            <div>
+                <div style="font-size:1.55rem;font-weight:700;color:var(--cyan-glow);">6+</div>
+                <div style="font-size:0.84rem;color:var(--text-secondary);">AI Study Modules</div>
+            </div>
+            <div>
+                <div style="font-size:1.55rem;font-weight:700;color:var(--cyan-glow);">24/7</div>
+                <div style="font-size:0.84rem;color:var(--text-secondary);">Academic AI Tutor</div>
+            </div>
+            <div>
+                <div style="font-size:1.55rem;font-weight:700;color:var(--cyan-glow);">100%</div>
+                <div style="font-size:0.84rem;color:var(--text-secondary);">Progress Tracking</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Glass Preview Card -->
+    <div class="glass-card" style="padding:28px;position:relative;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+            <div>
+                <div style="font-weight:700;font-size:1.05rem;">Smart Learning Snapshot</div>
+                <div style="font-size:0.8rem;color:var(--text-secondary);">Live Student Workspace</div>
+            </div>
+            <span class="badge badge-success">AI Active</span>
+        </div>
+
+        <div class="grid grid-2" style="gap:14px;margin-bottom:18px;">
+            <div class="glass-card" style="padding:16px;background:rgba(6,12,30,0.68);">
+                <div style="font-size:0.78rem;color:var(--text-secondary);">Quiz Performance</div>
+                <div class="stat-value" style="font-size:1.55rem;">92.4%</div>
+            </div>
+            <div class="glass-card" style="padding:16px;background:rgba(6,12,30,0.68);">
+                <div style="font-size:0.78rem;color:var(--text-secondary);">Study Streak</div>
+                <div class="stat-value" style="font-size:1.55rem;">18.5 hrs</div>
+            </div>
+        </div>
+
+        <div class="glass-card" style="padding:16px;background:rgba(6,12,30,0.68);margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;font-size:0.86rem;margin-bottom:8px;">
+                <span>Daily Study Goal</span>
+                <span style="color:var(--cyan-glow);font-weight:600;">85%</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" style="width:85%;"></div>
+            </div>
+        </div>
+
+        <div style="padding:14px;border-radius:12px;background:rgba(37,99,235,0.16);border:1px solid rgba(56,189,248,0.28);font-size:0.88rem;">
+            <strong style="color:var(--cyan-glow);">AI Tutor:</strong> "Ready to turn your lecture notes into a 5-question practice quiz and 6 revision flashcards?"
+        </div>
+    </div>
+</section>
+
+<!-- Core Features Section -->
+<section id="features" style="max-width:1220px;margin:74px auto 0;padding:0 24px;">
+    <div style="text-align:center;margin-bottom:36px;">
+        <span class="badge badge-blue">Complete Suite</span>
+        <h2 style="font-size:2.1rem;margin-top:12px;">Everything a Modern Student Needs</h2>
+        <p style="color:var(--text-secondary);max-width:600px;margin:8px auto 0;">
+            Built with Django, SQLite/MySQL-ready models, and secure backend AI APIs.
+        </p>
+    </div>
+
+    <div class="grid grid-3">
+        <div class="glass-card glass-card-hover" style="padding:26px;">
+            <div class="stat-icon" style="margin-bottom:16px;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <h3 style="margin-bottom:8px;">AI Chat Assistant</h3>
+            <p style="color:var(--text-secondary);font-size:0.92rem;">Ask doubts across subjects with persistent multi-turn chat history and clear follow-ups.</p>
+        </div>
+
+        <div class="glass-card glass-card-hover" style="padding:26px;">
+            <div class="stat-icon" style="margin-bottom:16px;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <h3 style="margin-bottom:8px;">AI Notes Generator</h3>
+            <p style="color:var(--text-secondary);font-size:0.92rem;">Convert lengthy chapters into structured short notes or concise summaries organized by subject.</p>
+        </div>
+
+        <div class="glass-card glass-card-hover" style="padding:26px;">
+            <div class="stat-icon" style="margin-bottom:16px;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+            <h3 style="margin-bottom:8px;">AI Quiz Generator</h3>
+            <p style="color:var(--text-secondary);font-size:0.92rem;">Auto-generate MCQs, calculate scores instantly, and review detailed answer explanations.</p>
+        </div>
+
+        <div class="glass-card glass-card-hover" style="padding:26px;">
+            <div class="stat-icon" style="margin-bottom:16px;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="16" height="14" rx="2"/><path d="M6 2h14a2 2 0 0 1 2 2v12"/></svg>
+            </div>
+            <h3 style="margin-bottom:8px;">AI Flashcards</h3>
+            <p style="color:var(--text-secondary);font-size:0.92rem;">Interactive 3D Q&amp;A flip cards with mastery tracking and dedicated revision mode.</p>
+        </div>
+
+        <div class="glass-card glass-card-hover" style="padding:26px;">
+            <div class="stat-icon" style="margin-bottom:16px;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <h3 style="margin-bottom:8px;">Smart Study Planner</h3>
+            <p style="color:var(--text-secondary);font-size:0.92rem;">Plan daily study schedules, mark tasks complete, and log hours automatically.</p>
+        </div>
+
+        <div class="glass-card glass-card-hover" style="padding:26px;">
+            <div class="stat-icon" style="margin-bottom:16px;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+            </div>
+            <h3 style="margin-bottom:8px;">Analytics &amp; Reports</h3>
+            <p style="color:var(--text-secondary);font-size:0.92rem;">Interactive charts, subject-wise mastery breakdown, and printable progress reports.</p>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section id="workflow" style="max-width:1220px;margin:70px auto 64px;padding:0 24px;">
+    <div class="glass-card" style="padding:36px;">
+        <div style="text-align:center;margin-bottom:30px;">
+            <h2 style="font-size:1.85rem;">How AI STUDY PRO Works</h2>
+        </div>
+        <div class="grid grid-3">
+            <div>
+                <span class="badge badge-blue">Step 01</span>
+                <h3 style="margin:10px 0 6px;">Create Your Profile</h3>
+                <p style="color:var(--text-secondary);font-size:0.9rem;">Register your student account, set your course and daily study hours goal.</p>
+            </div>
+            <div>
+                <span class="badge badge-blue">Step 02</span>
+                <h3 style="margin:10px 0 6px;">Learn &amp; Generate</h3>
+                <p style="color:var(--text-secondary);font-size:0.9rem;">Chat with the AI Tutor, generate subject notes, flashcards, and practice quizzes.</p>
+            </div>
+            <div>
+                <span class="badge badge-blue">Step 03</span>
+                <h3 style="margin:10px 0 6px;">Track Mastery</h3>
+                <p style="color:var(--text-secondary);font-size:0.9rem;">Monitor weekly study hours, quiz accuracy, and readiness score on your dashboard.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

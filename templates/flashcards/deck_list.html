@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Flashcards – AI STUDY PRO{% endblock %}
+{% block page_heading %}AI Flashcards Generator{% endblock %}
+{% block page_subheading %}Generate interactive Q&amp;A flip cards for fast active recall &amp; revision{% endblock %}
+
+{% block topbar_actions %}
+    {% if ai_configured %}
+        <span class="badge badge-success">Live AI</span>
+    {% else %}
+        <span class="badge badge-warning">Demo Mode</span>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="grid grid-2 fade-in" style="grid-template-columns:1fr 1.25fr;align-items:start;">
+    <div class="glass-card" style="padding:26px;">
+        <h2 style="font-size:1.22rem;margin-bottom:6px;">Generate Flashcard Deck</h2>
+        <p style="color:var(--text-secondary);font-size:0.88rem;margin-bottom:20px;">
+            Turn any topic or pasted notes into flip-ready revision cards.
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label">Subject</label>
+                <input type="text" name="subject" class="form-control" placeholder="e.g., DBMS, Anatomy" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Topic</label>
+                <input type="text" name="topic" class="form-control" placeholder="e.g., Normalization & ACID Properties" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Number of Cards</label>
+                <select name="num_cards" class="form-select">
+                    <option value="4">4 Cards</option>
+                    <option value="6" selected>6 Cards</option>
+                    <option value="10">10 Cards</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Study Material (Optional)</label>
+                <textarea name="source_content" class="form-control" rows="4" placeholder="Paste definitions or key concepts..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Create Flashcards</button>
+        </form>
+    </div>
+
+    <div class="glass-card" style="padding:26px;">
+        <h2 style="font-size:1.22rem;margin-bottom:16px;">Your Flashcard Decks ({{ decks|length }})</h2>
+        {% if decks %}
+        <div style="display:flex;flex-direction:column;gap:14px;">
+            {% for deck in decks %}
+            <div class="glass-card glass-card-hover" style="padding:18px;background:rgba(8,15,36,0.68);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                    <div>
+                        <div style="display:flex;gap:8px;margin-bottom:6px;">
+                            <span class="badge badge-blue">{{ deck.subject }}</span>
+                            <span class="badge badge-success">{{ deck.mastered_cards }}/{{ deck.total_cards }} Mastered</span>
+                        </div>
+                        <h3 style="font-size:1.05rem;">{{ deck.title }}</h3>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <a href="{% url 'flashcards:study_deck' deck.id %}" class="btn btn-primary btn-sm">Study Cards</a>
+                        <a href="{% url 'flashcards:study_deck' deck.id %}?mode=revision" class="btn btn-glass btn-sm">Revise Unmastered</a>
+                        <form method="post" action="{% url 'flashcards:delete_deck' deck.id %}" onsubmit="return confirm('Delete this deck?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger btn-sm">&times;</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="color:var(--text-secondary);">No flashcard decks yet. Generate your first deck on the left!</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard – AI STUDY PRO{% endblock %}
+{% block page_heading %}Admin Control Dashboard{% endblock %}
+{% block page_subheading %}Monitor platform users, AI usage, quizzes, notes &amp; study engagement{% endblock %}
+
+{% block topbar_actions %}
+    <a href="/admin/" class="btn btn-glass btn-sm">Django Admin</a>
+{% endblock %}
+
+{% block content %}
+<div class="grid grid-4 fade-in" style="margin-bottom:22px;">
+    <div class="glass-card stat-card">
+        <div>
+            <div style="font-size:0.84rem;color:var(--text-secondary);">Total Users</div>
+            <div class="stat-value">{{ stats.total_users }}</div>
+            <div style="font-size:0.78rem;color:#34d399;">{{ stats.active_users }} active</div>
+        </div>
+        <div class="stat-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        </div>
+    </div>
+
+    <div class="glass-card stat-card">
+        <div>
+            <div style="font-size:0.84rem;color:var(--text-secondary);">AI Chat Messages</div>
+            <div class="stat-value">{{ stats.total_messages }}</div>
+            <div style="font-size:0.78rem;color:var(--text-secondary);">{{ stats.total_chats }} sessions</div>
+        </div>
+        <div class="stat-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+    </div>
+
+    <div class="glass-card stat-card">
+        <div>
+            <div style="font-size:0.84rem;color:var(--text-secondary);">Generated Content</div>
+            <div class="stat-value">{{ stats.total_notes }}</div>
+            <div style="font-size:0.78rem;color:var(--text-secondary);">{{ stats.total_decks }} flashcard decks</div>
+        </div>
+        <div class="stat-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+        </div>
+    </div>
+
+    <div class="glass-card stat-card">
+        <div>
+            <div style="font-size:0.84rem;color:var(--text-secondary);">Platform Quiz Avg</div>
+            <div class="stat-value">{{ stats.platform_avg_quiz }}%</div>
+            <div style="font-size:0.78rem;color:var(--text-secondary);">{{ stats.total_attempts }} attempts / {{ stats.total_quizzes }} quizzes</div>
+        </div>
+        <div class="stat-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+    </div>
+</div>
+
+<div class="glass-card fade-in" style="padding:24px;">
+    <h2 style="font-size:1.2rem;margin-bottom:16px;">Registered Students &amp; Activity</h2>
+    <div class="table-wrap">
+        <table class="glass-table">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Role</th>
+                    <th>Notes</th>
+                    <th>Quizzes Taken</th>
+                    <th>Avg Score</th>
+                    <th>Tasks</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in student_rows %}
+                <tr>
+                    <td>
+                        <div style="font-weight:600;">{{ row.user.get_full_name|default:row.user.username }}</div>
+                        <div style="font-size:0.78rem;color:var(--text-secondary);">@{{ row.user.username }} • {{ row.user.email }}</div>
+                    </td>
+                    <td>
+                        <span class="badge {% if row.user.is_staff %}badge-blue{% else %}badge-success{% endif %}">
+                            {% if row.user.is_staff %}Admin{% else %}Student{% endif %}
+                        </span>
+                    </td>
+                    <td>{{ row.notes_count }}</td>
+                    <td>{{ row.attempts_count }}</td>
+                    <td>{{ row.avg_score }}%</td>
+                    <td>{{ row.tasks_count }}</td>
+                    <td>
+                        <span class="badge {% if row.user.is_active %}badge-success{% else %}badge-danger{% endif %}">
+                            {% if row.user.is_active %}Active{% else %}Disabled{% endif %}
+                        </span>
+                    </td>
+                    <td>
+                        {% if row.user != request.user %}
+                        <form method="post" action="{% url 'dashboard:toggle_user_status' row.user.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm {% if row.user.is_active %}btn-danger{% else %}btn-success{% endif %}">
+                                {% if row.user.is_active %}Disable{% else %}Activate{% endif %}
+                            </button>
+                        </form>
+                        {% else %}
+                        <span style="color:var(--text-muted);font-size:0.8rem;">Current Admin</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
