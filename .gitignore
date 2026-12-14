@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 *.pyo
 db.sqlite3
+staticfiles/
 .env
 .vscode/
 *.log
